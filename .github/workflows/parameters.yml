@@ -1,0 +1,86 @@
+name: Parameters
+
+# Resolves the branch-specific options of the reusable workflows.
+# Reads only files, never organization or repository variables,
+# because GitHub does not pass variables to pull requests from forks.
+#   - Pharo versions of each Moose version: config/moose-pharo-versions.json in this repository.
+#   - Options of each branch: .github/branches-configuration.json in the calling repository.
+
+on:
+  workflow_call:
+    inputs:
+      pharo-versions:
+        required: false
+        type: string
+      image-name:
+        required: false
+        type: string
+      release-tag:
+        required: false
+        type: string
+    outputs:
+      pharo-versions:
+        description: JSON array of the Pharo images to test on.
+        value: ${{ jobs.parameters.outputs.pharo-versions }}
+      image-name:
+        description: First part of the name of the generated images.
+        value: ${{ jobs.parameters.outputs.image-name }}
+      release-tag:
+        description: Tag of the release to update.
+        value: ${{ jobs.parameters.outputs.release-tag }}
+
+jobs:
+  parameters:
+    name: Set parameters
+    runs-on: ubuntu-latest
+    outputs:
+      pharo-versions: ${{ steps.parameters.outputs.pharo-versions }}
+      image-name: ${{ steps.parameters.outputs.image-name }}
+      release-tag: ${{ steps.parameters.outputs.release-tag }}
+    steps:
+      - name: Checkout branches configuration
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/branches-configuration.json
+          sparse-checkout-cone-mode: false
+
+      - name: Set parameters
+        id: parameters
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          RELEASE_TARGET: ${{ github.event.release.target_commitish }}
+          REPOSITORY_NAME: ${{ github.event.repository.name }}
+          MOOSE_PHARO_VERSIONS_URL: https://raw.githubusercontent.com/moosetechnology/.github/main/config/moose-pharo-versions.json
+          INPUT_PHARO_VERSIONS: ${{ inputs.pharo-versions }}
+          INPUT_IMAGE_NAME: ${{ inputs.image-name }}
+          INPUT_RELEASE_TAG: ${{ inputs.release-tag }}
+        run: |
+          set -euo pipefail
+
+          case "$EVENT_NAME" in
+            pull_request) branch="$BASE_REF" ;;
+            release) branch="$RELEASE_TARGET" ;;
+            *) branch="$REF_NAME" ;;
+          esac
+
+          branches_configuration=$(cat .github/branches-configuration.json)
+          branch_configuration=$(jq -c --arg branch "$branch" '.[$branch] // {}' <<< "$branches_configuration")
+
+          if [ -n "$INPUT_PHARO_VERSIONS" ]; then
+            pharo_versions="$INPUT_PHARO_VERSIONS"
+          else
+            moose_version=$(jq -r '."moose-version" // "Moose-latest"' <<< "$branch_configuration")
+            pharo_versions=$(curl -fsSL "$MOOSE_PHARO_VERSIONS_URL" | jq -ce --arg mv "$moose_version" '.[$mv]') \
+              || { echo "::error::No Pharo versions for $moose_version in $MOOSE_PHARO_VERSIONS_URL"; exit 1; }
+          fi
+
+          image_name="${INPUT_IMAGE_NAME:-$(jq -r '."image-name" // empty' <<< "$branch_configuration")}"
+          release_tag="${INPUT_RELEASE_TAG:-$(jq -r '."release-tag" // empty' <<< "$branch_configuration")}"
+
+          {
+            echo "pharo-versions=$pharo_versions"
+            echo "image-name=${image_name:-$REPOSITORY_NAME-$branch}"
+            echo "release-tag=${release_tag:-generated-assets}"
+          } | tee -a "$GITHUB_OUTPUT"

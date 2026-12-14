@@ -1,0 +1,9 @@
+{
+  "Moose-latest": ["Pharo64-14", "Pharo64-15"],
+  "Moose14": ["Pharo64-14", "Pharo64-15"],
+  "Moose13": ["Pharo64-13", "Pharo64-14"],
+  "Moose12": ["Pharo64-12", "Pharo64-13"],
+  "Moose11": ["Pharo64-11"],
+  "Moose10": ["Pharo64-10"]
+}
+

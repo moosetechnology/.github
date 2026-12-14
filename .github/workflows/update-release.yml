@@ -7,9 +7,6 @@ on:
         required: false
         type: string
       release-tag:
-        required: false
-        type: string
-      branch-name:
         required: true
         type: string
 
@@ -51,10 +48,6 @@ jobs:
         with:
           mode: update
           replace_assets: true
-          tag_name:  >-
-            ${{ inputs.release-tag 
-            || vars.BRANCHES_CONFIGURATION && fromJSON(vars.BRANCHES_CONFIGURATION)[inputs.branch-name].release-tag 
-            || 'generated-assets' }}
-              
+          tag_name: ${{ inputs.release-tag }}
           assets: ${{ steps.zip-files.outputs.files-names }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
