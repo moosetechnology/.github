@@ -76,7 +76,7 @@ If no release exists for this tag, it will be created.
 
 ### Overriding default option values
 
-Default values for the options are set at the organization level.
+Default values for the options are set in this repository.
 They can be overriden at a repository scope.
 
 #### Use the same value for all branches in the repository
@@ -91,20 +91,13 @@ jobs:
       with:
         pharo-versions: [ Pharo64-stable ]
 ```
-#### Use different values for specfic branches
+#### Use different values for specific branches
 
 These workflows can read branch-specific informations for the following options: `pharo-versions`, `image-name` and `release-tag`.
 
-To add branch-specific configurations, you must create a repository variable named `BRANCHES_CONFIGURATION`.
-To create this variable, go to the `Settings` pane of your repository, then `Secrets and Variables`, `Actions`, `Variables` tab:
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/moosetechnology/.github/assets/39184695/c5054dd8-057b-477e-a01b-0f71273f96f5">
-  <source media="(prefers-color-scheme: light)" srcset="https://github.com/moosetechnology/.github/assets/39184695/88ddb293-de9a-4277-9c0a-860890952638">
-  <img alt="Settings->Secrets and Variables -> Actions -> Variables tab">
-</picture>
-
-The variable name must be `BRANCHES_CONFIGURATION` and its value must be a valid JSON string such as below:
+Each repository using these workflows must have a file `.github/branches-configuration.json`, on every branch the workflows run on.
+Its content is a JSON object giving the configuration of each branch, such as below.
+A branch missing from it uses the default values; `{}` gives the default values to all branches.
 
 ```JSON
 {
@@ -123,8 +116,9 @@ The variable name must be `BRANCHES_CONFIGURATION` and its value must be a valid
 ⚠️
 The value of `moose-version` must be a valid Moose version. "Moose9", "Moose10", "Moose11" and so on, or "Moose-latest".
 The value of `pharo-versions` will then be set according to this Moose version.
-In the variables page, you can see the organization variable that stores the Pharo versions available for each Moose version.
+The Pharo versions available for each Moose version are in [config/moose-pharo-versions.json](config/moose-pharo-versions.json).
 
+These settings are files, not GitHub variables, because GitHub does not pass variables to workflows run by pull requests from forks.
 ## Limitations
 
 Coverage is not yet supported.

@@ -10,6 +10,9 @@ on:
   schedule:
     - cron:  '0 0 * * *'
 
+# This workflow needs the file .github/branches-configuration.json in your repository, at least containing {}.
+# See https://github.com/moosetechnology/.github?tab=readme-ov-file#use-different-values-for-specific-branches
+
 jobs:
   run-tests-and-update-release:
     name: Run tests and update release
@@ -31,7 +34,7 @@ jobs:
 #    Default is the Pharo versions compatible with the latest Moose version.
 #    Alternatively, you can:
 #        - set the value of this option with valid Pharo or Moose versions (always an array, even if you set only 1 image).  See available images here: https://github.com/hpi-swa/smalltalkCI?tab=readme-ov-file#images
-#        - assign a Moose version to your branch using repository variables. See https://github.com/moosetechnology/.github?tab=readme-ov-file#use-different-values-for-specfic-branches
+#        - assign a Moose version to your branch in .github/branches-configuration.json. See https://github.com/moosetechnology/.github?tab=readme-ov-file#use-different-values-for-specific-branches
 #          The default Pharo version will then be the available Pharo versions corresponding to this Moose version.
 
 # image-name:
@@ -41,7 +44,7 @@ jobs:
 #    Default value: <RepositoryName-branchName>
 #    Alternatively, you can:
 #        - set the value of this option to a name valid for all branches targeted by your workflow
-#        - assign an image name to your branch using repository variables. See https://github.com/moosetechnology/.github?tab=readme-ov-file#use-different-values-for-specfic-branches
+#        - assign an image name to your branch in .github/branches-configuration.json. See https://github.com/moosetechnology/.github?tab=readme-ov-file#use-different-values-for-specific-branches
 
 # pre-upload-script:
 #  A string that can be executed in Pharo.
@@ -55,7 +58,7 @@ jobs:
 #    Default value: 'generated-assets'
 #    Alternatively, you can
 #        - set the value of this option to a tag valid for all branches targeted by your workflow
-#        - assign a release tag to your branch using repository variables. See https://github.com/moosetechnology/.github?tab=readme-ov-file#use-different-values-for-specfic-branches
+#        - assign a release tag to your branch in .github/branches-configuration.json. See https://github.com/moosetechnology/.github?tab=readme-ov-file#use-different-values-for-specific-branches
 
 # run-coverage:
 #  Compute coverage using Coveralls.
